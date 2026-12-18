@@ -179,10 +179,10 @@ func TestLinkServer_broadcastFacts(t *testing.T) {
 	expires := now.Add(DefaultFactTTL)
 	expired := now.Add(-DefaultFactTTL)
 
-	expectSWD := func(conn *netmocks.UDPConn) *mock.Call {
-		return conn.On("SetWriteDeadline", now.Add(timeout)).Return(nil)
+	expectSWD := func(conn *netmocks.UDPConn) {
+		conn.On("SetWriteDeadline", now.Add(timeout)).Return(nil)
 	}
-	expectSGVOf := func(t *testing.T, conn *netmocks.UDPConn, facts ...*fact.Fact) *mock.Call {
+	expectSGVOf := func(t *testing.T, conn *netmocks.UDPConn, facts ...*fact.Fact) {
 		sgv := &fact.SignedGroupValue{}
 		for _, f := range facts {
 			sgv.InnerBytes = append(sgv.InnerBytes, util.MustBytes(f.MarshalBinaryNow(now))...)
@@ -223,7 +223,7 @@ func TestLinkServer_broadcastFacts(t *testing.T) {
 			}
 			return match
 		}
-		return conn.On(
+		conn.On(
 			"WriteToUDP",
 			mock.MatchedBy(checkSGVFactBytes),
 			dest,
